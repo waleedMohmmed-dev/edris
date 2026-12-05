@@ -34,7 +34,7 @@ export default async function HomePage() {
             </Link>
           </SectionHeading>
           <div className="mt-8">
-            <ProductGrid products={featuredProducts} priorityCount={4} />
+            <ProductGrid products={featuredProducts} priorityCount={3} columns={3} />
           </div>
         </section>
       )}
