@@ -13,6 +13,8 @@ export type ColorId = keyof typeof COLORS
 
 export const COLOR_IDS = Object.keys(COLORS) as ColorId[]
 
+export const POPULAR_COLOR_IDS = ['ivory', 'white', 'beige', 'grey', 'navy'] as const satisfies readonly ColorId[]
+
 export function isColorId(value: string): value is ColorId {
   return Object.prototype.hasOwnProperty.call(COLORS, value)
 }

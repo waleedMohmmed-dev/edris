@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { MAX_LINE_QUANTITY } from './cart'
-import type { ColorId } from './colors'
+import { POPULAR_COLOR_IDS, type ColorId } from './colors'
 import { calculateFinalPrice } from './pricing'
 import type { Product } from './types'
 
@@ -15,8 +15,8 @@ type ProductRow = {
 const PRODUCT_TABLE = 'data'
 const PRODUCT_COLUMNS = 'id, title, price, discount, image_url'
 
-// The table has no colour column, so every row uses this default.
-const DEFAULT_COLOR: ColorId = 'ivory'
+// The table has no colour column, so every row uses these static storefront defaults.
+const DEFAULT_COLOR: ColorId = POPULAR_COLOR_IDS[0]
 
 let supabaseClient: SupabaseClient | undefined
 
@@ -55,7 +55,7 @@ function toProduct(row: ProductRow): Product | null {
     description: '',
     price: calculateFinalPrice(price, row.discount),
     images: [{ src: toImageSrc(row.image_url), alt: name, colorId: DEFAULT_COLOR }],
-    availableColors: [DEFAULT_COLOR],
+    availableColors: [...POPULAR_COLOR_IDS],
     rating: 0,
     popularity: 0,
     isBestSeller: false,
