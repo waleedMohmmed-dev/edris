@@ -4,7 +4,6 @@ import { Search, SearchX, X } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { ProductGrid } from '@/components/product/product-grid'
-import { FilterPanel } from '@/components/products/filter-panel'
 import { SortSelect } from '@/components/products/sort-select'
 import { buttonClasses } from '@/lib/button-styles'
 import { formatNumber } from '@/lib/format'
@@ -16,7 +15,6 @@ import {
   type ProductFilters,
 } from '@/lib/product-query'
 import type { Product } from '@/lib/types'
-import { cn } from '@/lib/utils'
 
 type ProductBrowserProps = {
   products: readonly Product[]
@@ -26,8 +24,6 @@ type ProductBrowserProps = {
 export function ProductBrowser({ products, initialFilters }: ProductBrowserProps) {
   const [filters, setFilters] = useState<ProductFilters>({ ...DEFAULT_FILTERS, ...initialFilters })
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
-  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false)
-  const filterPanelId = useId()
   const searchInputId = useId()
 
   const results = useMemo(
@@ -46,45 +42,8 @@ export function ProductBrowser({ products, initialFilters }: ProductBrowserProps
     setVisibleCount(PAGE_SIZE)
   }
 
-  function clearFilters() {
-    setFilters((current) => ({ ...DEFAULT_FILTERS, sort: current.sort }))
-    setVisibleCount(PAGE_SIZE)
-  }
-
   return (
-    <div className="grid gap-8 lg:grid-cols-[17rem_1fr] lg:gap-10">
-      <div className="lg:sticky lg:top-28 lg:self-start">
-        <button
-          type="button"
-          onClick={() => setIsFilterPanelOpen((open) => !open)}
-          aria-expanded={isFilterPanelOpen}
-          aria-controls={filterPanelId}
-          className={cn(buttonClasses({ variant: 'outline', fullWidth: true }), 'lg:hidden')}
-        >
-          {isFilterPanelOpen ? 'إخفاء الفلاتر' : 'عرض الفلاتر'}
-        </button>
-        <div
-          id={filterPanelId}
-          className={cn(
-            'mt-4 rounded-2xl border border-border bg-surface p-5 lg:mt-0 lg:block',
-            isFilterPanelOpen ? 'block' : 'hidden',
-          )}
-        >
-          <FilterPanel
-            filters={filters}
-            hasActiveFilters={
-              filters.query.trim() !== '' ||
-              filters.priceRange !== 'all' ||
-              filters.colorIds.length > 0 ||
-              filters.minRating > 0
-            }
-            onChange={updateFilters}
-            onClear={clearFilters}
-          />
-        </div>
-      </div>
-
-      <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <label htmlFor={searchInputId} className="sr-only">
@@ -121,13 +80,13 @@ export function ProductBrowser({ products, initialFilters }: ProductBrowserProps
         </p>
 
         {results.length === 0 ? (
-          <EmptyState
-            icon={SearchX}
-            title="لا توجد منتجات مطابقة"
-            description="جرّب تغيير كلمات البحث أو إزالة بعض الفلاتر."
-          >
-            <button type="button" onClick={clearFilters} className={buttonClasses({ variant: 'outline' })}>
-              إعادة ضبط الفلاتر
+          <EmptyState icon={SearchX} title="لا توجد منتجات مطابقة" description="جرّب تغيير كلمات البحث.">
+            <button
+              type="button"
+              onClick={() => updateFilters({ query: '' })}
+              className={buttonClasses({ variant: 'outline' })}
+            >
+              مسح البحث
             </button>
           </EmptyState>
         ) : (
@@ -145,7 +104,6 @@ export function ProductBrowser({ products, initialFilters }: ProductBrowserProps
             </button>
           </div>
         )}
-      </div>
     </div>
   )
 }

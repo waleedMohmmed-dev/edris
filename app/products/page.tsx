@@ -6,7 +6,7 @@ import { SORT_OPTIONS, type ProductFilters, type SortKey } from '@/lib/product-q
 
 export const metadata: Metadata = {
   title: 'جميع المنتجات',
-  description: 'تصفح كل منتجات إدريس للمفروشات، وفلترها حسب السعر واللون والتقييم.',
+  description: 'تصفح كل منتجات إدريس للمفروشات وابحث عن ما يناسب بيتك.',
 }
 
 type ProductsPageProps = {
@@ -29,7 +29,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:py-14">
-      <SectionHeading id="products-title" title="جميع المنتجات" description="ابحث وفلتر لتجد ما يناسب بيتك." />
+      <SectionHeading id="products-title" title="جميع المنتجات" description="ابحث لتجد ما يناسب بيتك." />
       <ProductBrowser key={browserKey} products={products} initialFilters={initialFilters} />
     </div>
   )
