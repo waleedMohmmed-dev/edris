@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { ProductBrowser } from '@/components/products/product-browser'
 import { SectionHeading } from '@/components/section-heading'
 import { getProducts } from '@/lib/catalog'
-import { SORT_OPTIONS, type ProductFilters, type SortKey } from '@/lib/product-query'
+import type { ProductFilters } from '@/lib/product-query'
 
 export const metadata: Metadata = {
   title: 'جميع المنتجات',
@@ -10,11 +10,7 @@ export const metadata: Metadata = {
 }
 
 type ProductsPageProps = {
-  searchParams: Promise<{ q?: string; sort?: string }>
-}
-
-function toSortKey(value: string | undefined): SortKey | undefined {
-  return SORT_OPTIONS.find((option) => option.value === value)?.value
+  searchParams: Promise<{ q?: string }>
 }
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
@@ -23,9 +19,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   const initialFilters: Partial<ProductFilters> = {
     query: params.q?.slice(0, 100) ?? '',
-    sort: toSortKey(params.sort) ?? 'popular',
   }
-  const browserKey = `${initialFilters.query}|${initialFilters.sort}`
+  const browserKey = initialFilters.query ?? ''
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:py-14">

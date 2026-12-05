@@ -4,14 +4,12 @@ import { Search, SearchX, X } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { ProductGrid } from '@/components/product/product-grid'
-import { SortSelect } from '@/components/products/sort-select'
 import { buttonClasses } from '@/lib/button-styles'
 import { formatNumber } from '@/lib/format'
 import {
   DEFAULT_FILTERS,
   filterProducts,
   PAGE_SIZE,
-  sortProducts,
   type ProductFilters,
 } from '@/lib/product-query'
 import type { Product } from '@/lib/types'
@@ -26,10 +24,7 @@ export function ProductBrowser({ products, initialFilters }: ProductBrowserProps
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const searchInputId = useId()
 
-  const results = useMemo(
-    () => sortProducts(filterProducts(products, filters), filters.sort),
-    [products, filters],
-  )
+  const results = useMemo(() => filterProducts(products, filters), [products, filters])
   const visibleProducts = results.slice(0, visibleCount)
 
   const resultsLabel =
@@ -44,8 +39,7 @@ export function ProductBrowser({ products, initialFilters }: ProductBrowserProps
 
   return (
     <div className="min-w-0 space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
+        <div className="relative">
             <label htmlFor={searchInputId} className="sr-only">
               ابحث في المنتجات
             </label>
@@ -71,8 +65,6 @@ export function ProductBrowser({ products, initialFilters }: ProductBrowserProps
                 <X aria-hidden="true" className="size-4" />
               </button>
             )}
-          </div>
-          <SortSelect value={filters.sort} onChange={(sort) => updateFilters({ sort })} />
         </div>
 
         <p role="status" className="text-sm text-muted-foreground">

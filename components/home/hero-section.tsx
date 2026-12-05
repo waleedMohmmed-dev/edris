@@ -20,9 +20,6 @@ export function HeroSection() {
             <Link href="/products" className={buttonClasses({ size: 'lg' })}>
               تسوّق الآن
             </Link>
-            <Link href="/best-sellers" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
-              الأكثر طلبًا
-            </Link>
           </div>
         </div>
 
