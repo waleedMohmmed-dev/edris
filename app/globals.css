@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@theme inline {
+  --font-sans: var(--font-tajawal), 'Tajawal', ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --color-logo-ink: var(--logo-ink);
+}
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #f3f8f9;
+  --foreground: #14262c;
+  --muted: #e8f3f5;
+  --muted-foreground: #4d6870;
+  --border: #d2e5e9;
+  --primary: #08808c;
+  --primary-hover: #066a74;
+  --primary-foreground: #ffffff;
+  --secondary: #0b4f57;
+  --secondary-foreground: #ffffff;
+  --accent: #5fd6de;
+  --ring: #08808c;
+  --danger: #b42318;
+  --logo-ink: #07090b;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
