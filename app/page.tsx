@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: 'تسوّق ملايات وألحفة وبطاطين وكوفرتات ومنسوجات منزلية من إدريس للمفروشات.',
 }
 
-const HOME_PRODUCTS_LIMIT = 8
+const HOME_PRODUCTS_LIMIT = 6
 
 export default async function HomePage() {
   const products = await getProducts()
