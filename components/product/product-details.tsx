@@ -23,6 +23,7 @@ export function ProductDetails({ product }: { product: Product }) {
   const maxQuantity = getMaxLineQuantity(product.availableStock)
   const isSoldOut = maxQuantity === 0
   const quantity = Math.min(requestedQuantity, Math.max(maxQuantity, 1))
+  const totalPrice = product.price * quantity
 
   function addSelectionToCart() {
     addItem({ productId: product.id, colorId: selectedColorId, quantity, maxQuantity })
@@ -52,7 +53,14 @@ export function ProductDetails({ product }: { product: Product }) {
       <div className="flex flex-col gap-7">
         <div className="space-y-3">
           <h1 className="text-3xl font-extrabold leading-tight text-balance sm:text-4xl">{product.name}</h1>
-          <p className="text-2xl font-extrabold">{formatEgp(product.price)}</p>
+          <div className="space-y-1">
+            <p aria-live="polite" className="text-2xl font-extrabold tabular-nums">
+              {formatEgp(totalPrice)}
+            </p>
+            {quantity > 1 && (
+              <p className="text-sm text-muted-foreground">سعر القطعة: {formatEgp(product.price)}</p>
+            )}
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -68,12 +76,19 @@ export function ProductDetails({ product }: { product: Product }) {
 
         <div className="space-y-3">
           <p className="font-bold">الكمية</p>
-          <QuantityStepper
-            value={quantity}
-            max={Math.max(maxQuantity, 1)}
-            onChange={setRequestedQuantity}
-            label={product.name}
-          />
+          <div className="flex flex-wrap items-center gap-4">
+            <QuantityStepper
+              value={quantity}
+              max={Math.max(maxQuantity, 1)}
+              onChange={setRequestedQuantity}
+              label={product.name}
+            />
+            {quantity > 1 && (
+              <p className="text-sm font-bold text-muted-foreground">
+                الإجمالي: <span className="text-foreground tabular-nums">{formatEgp(totalPrice)}</span>
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">
