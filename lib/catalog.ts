@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { cache } from 'react'
 import { MAX_LINE_QUANTITY } from './cart'
 import { POPULAR_COLOR_IDS, type ColorId } from './colors'
 import { calculateFinalPrice } from './pricing'
@@ -84,13 +85,13 @@ function describeError(error: unknown): string {
 
 // Single data-access boundary for product reads. Supabase is the only product source:
 // an empty table returns an empty catalog, and a failed read throws for the error boundary.
-export async function getProducts(): Promise<Product[]> {
+export const getProducts = cache(async (): Promise<Product[]> => {
   const rows = await fetchProductRows()
   return rows.flatMap((row) => {
     const product = toProduct(row)
     return product ? [product] : []
   })
-}
+})
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
   const products = await getProducts()

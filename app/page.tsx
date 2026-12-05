@@ -7,6 +7,8 @@ import { SectionHeading } from '@/components/section-heading'
 import { buttonClasses } from '@/lib/button-styles'
 import { getProducts } from '@/lib/catalog'
 
+export const revalidate = 60
+
 export const metadata: Metadata = {
   title: 'الرئيسية',
   description: 'تسوّق ملايات وألحفة وبطاطين وكوفرتات ومنسوجات منزلية من إدريس للمفروشات.',

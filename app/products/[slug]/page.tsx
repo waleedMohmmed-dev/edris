@@ -7,6 +7,8 @@ import { ProductGrid } from '@/components/product/product-grid'
 import { SectionHeading } from '@/components/section-heading'
 import { getProductBySlug, getProducts } from '@/lib/catalog'
 
+export const revalidate = 60
+
 type ProductPageProps = {
   params: Promise<{ slug: string }>
 }
@@ -22,13 +24,16 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) return { title: 'المنتج غير موجود' }
 
   const cover = product.images[0]
+  const description =
+    product.description || `${product.name} - متوفر لدى إدريس للمفروشات للطلب المباشر عبر واتساب.`
+
   return {
     title: product.name,
-    description: product.description,
+    description,
     openGraph: {
       title: product.name,
-      description: product.description,
-      images: [{ url: cover.src, alt: cover.alt }],
+      description,
+      ...(cover?.src ? { images: [{ url: cover.src, alt: cover.alt }] } : {}),
     },
   }
 }

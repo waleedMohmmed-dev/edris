@@ -3,6 +3,8 @@ import { CartView } from '@/components/cart/cart-view'
 import { SectionHeading } from '@/components/section-heading'
 import { getProducts } from '@/lib/catalog'
 
+export const revalidate = 60
+
 export const metadata: Metadata = {
   title: 'سلة التسوق',
   description: 'راجع منتجاتك وأكمل بيانات طلبك.',

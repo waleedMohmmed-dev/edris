@@ -25,7 +25,7 @@ export function HeroSection() {
 
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-muted shadow-lg">
           <Image
-            src="/images/hero-bedroom.png"
+            src="/images/hero-bedroom.jpg"
             alt="غرفة نوم مرتبة بملايات وألحفة من إدريس للمفروشات"
             fill
             priority

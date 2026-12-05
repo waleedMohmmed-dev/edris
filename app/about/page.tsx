@@ -85,7 +85,7 @@ export default function AboutPage() {
 
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-muted shadow-md">
             <Image
-              src="/images/hero-bedroom.png"
+              src="/images/hero-bedroom.jpg"
               alt="مفروشات وألحفة إدريس للمفروشات"
               fill
               sizes="(min-width: 1024px) 45vw, 100vw"
