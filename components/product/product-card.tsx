@@ -58,7 +58,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         </Link>
 
         <div className="flex items-center justify-between gap-2">
-          <RatingStars rating={product.rating} />
+          {product.rating > 0 && <RatingStars rating={product.rating} />}
           <ColorDots colorIds={product.availableColors} />
         </div>
 
