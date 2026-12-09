@@ -16,6 +16,7 @@ import {
   readImageFile,
   type ProductFieldErrors,
 } from '@/lib/admin/product-validation'
+import { extractProductStoragePath, PRODUCT_IMAGE_BUCKET, PRODUCT_TABLE } from '@/lib/catalog-shared'
 import { createClient } from '@/lib/supabase/server'
 
 export type ActionState = {
@@ -24,11 +25,8 @@ export type ActionState = {
   fieldErrors?: ProductFieldErrors
 }
 
-type UploadResult = { ok: true; url: string } | { ok: false; message: string }
+type UploadResult = { ok: true; path: string } | { ok: false; message: string }
 
-const PRODUCT_TABLE = 'data'
-const PRODUCT_IMAGE_BUCKET = 'products'
-const PUBLIC_IMAGE_PATH_MARKER = `/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/`
 const INVALID_CREDENTIALS_MESSAGE = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
 const UNAUTHORIZED_MESSAGE = 'هذا الحساب غير مخول بالوصول إلى لوحة الإدارة.'
 const SAVE_ERROR_MESSAGE = 'تعذّر حفظ المنتج. حاول مرة أخرى.'
@@ -83,17 +81,17 @@ export async function createProduct(_previousState: ActionState, formData: FormD
   if (Object.keys(errors).length > 0) return { status: 'error', fieldErrors: errors }
 
   const supabase = await createClient()
-  let imageUrl: string | null = null
+  let imagePath: string | null = null
   if (imageFile) {
-    const upload = await uploadProductImage(supabase, imageFile)
+    const upload = await uploadProductImage(supabase, imageFile, 'new')
     if (!upload.ok) return { status: 'error', message: upload.message }
-    imageUrl = upload.url
+    imagePath = upload.path
   }
 
-  const { error } = await supabase.from(PRODUCT_TABLE).insert({ ...values, image_url: imageUrl })
+  const { error } = await supabase.from(PRODUCT_TABLE).insert({ ...values, image_url: imagePath })
   if (error) {
     console.error('[admin] Product insert failed:', error.message)
-    if (imageUrl) await removeProductImage(supabase, imageUrl)
+    if (imagePath) await removeProductImage(supabase, imagePath)
     return { status: 'error', message: SAVE_ERROR_MESSAGE }
   }
 
@@ -126,22 +124,22 @@ export async function updateProduct(_previousState: ActionState, formData: FormD
   if (!existing) return { status: 'error', message: NOT_FOUND_MESSAGE }
 
   let imageUrl = existing.image_url
-  let uploadedUrl: string | null = null
+  let uploadedPath: string | null = null
   if (imageFile) {
-    const upload = await uploadProductImage(supabase, imageFile)
+    const upload = await uploadProductImage(supabase, imageFile, String(id))
     if (!upload.ok) return { status: 'error', message: upload.message }
-    uploadedUrl = upload.url
-    imageUrl = upload.url
+    uploadedPath = upload.path
+    imageUrl = upload.path
   }
 
   const { error } = await supabase.from(PRODUCT_TABLE).update({ ...values, image_url: imageUrl }).eq('id', id)
   if (error) {
     console.error('[admin] Product update failed:', error.message)
-    if (uploadedUrl) await removeProductImage(supabase, uploadedUrl)
+    if (uploadedPath) await removeProductImage(supabase, uploadedPath)
     return { status: 'error', message: SAVE_ERROR_MESSAGE }
   }
 
-  if (uploadedUrl && existing.image_url && existing.image_url !== uploadedUrl) {
+  if (uploadedPath && existing.image_url && existing.image_url !== uploadedPath) {
     await removeProductImage(supabase, existing.image_url)
   }
 
@@ -184,25 +182,34 @@ function parseProductId(value: FormDataEntryValue | null): number | null {
   return Number.isInteger(id) && id > 0 ? id : null
 }
 
-async function uploadProductImage(supabase: ServerSupabaseClient, file: File): Promise<UploadResult> {
-  const extension = PRODUCT_IMAGE_TYPES[file.type]
-  const path = `${crypto.randomUUID()}.${extension}`
+async function uploadProductImage(
+  supabase: ServerSupabaseClient,
+  file: File,
+  productIdHint: string,
+): Promise<UploadResult> {
+  const extension = PRODUCT_IMAGE_TYPES[file.type] ?? 'webp'
+  const contentType = PRODUCT_IMAGE_TYPES[file.type] ? file.type : 'image/webp'
+  const uniqueSuffix = `${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 6)}`
+  const path = `${productIdHint}-${uniqueSuffix}.${extension}`
   const storage = supabase.storage.from(PRODUCT_IMAGE_BUCKET)
 
-  const { error } = await storage.upload(path, file, { contentType: file.type, cacheControl: '3600' })
+  const { error } = await storage.upload(path, file, {
+    contentType,
+    cacheControl: '31536000',
+    upsert: false,
+  })
   if (error) {
     console.error('[admin] Image upload failed:', error.message)
     return { ok: false, message: IMAGE_UPLOAD_ERROR_MESSAGE }
   }
 
-  return { ok: true, url: storage.getPublicUrl(path).data.publicUrl }
+  return { ok: true, path }
 }
 
 async function removeProductImage(supabase: ServerSupabaseClient, imageUrl: string): Promise<void> {
-  const markerIndex = imageUrl.indexOf(PUBLIC_IMAGE_PATH_MARKER)
-  if (markerIndex === -1) return
+  const path = extractProductStoragePath(imageUrl)
+  if (!path) return
 
-  const path = decodeURIComponent(imageUrl.slice(markerIndex + PUBLIC_IMAGE_PATH_MARKER.length))
   const { error } = await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove([path])
   if (error) console.error('[admin] Old image removal failed:', error.message)
 }

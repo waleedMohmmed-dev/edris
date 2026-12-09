@@ -35,6 +35,8 @@ export function ProductImage({ src, alt, sizes, priority = false, className }: P
       fill
       sizes={sizes}
       priority={priority}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
       onError={() => setHasError(true)}
       className={cn('object-cover', className)}
     />

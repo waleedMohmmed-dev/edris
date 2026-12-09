@@ -1,3 +1,4 @@
+import { toImageSrc } from '@/lib/catalog-shared'
 import { createClient } from '@/lib/supabase/server'
 import type { AdminProduct } from './product-validation'
 
@@ -15,7 +16,7 @@ function toAdminProduct(row: ProductRow): AdminProduct {
     title: row.title ?? '',
     price: Number(row.price ?? 0),
     discount: Number(row.discount ?? 0),
-    image_url: row.image_url,
+    image_url: row.image_url ? toImageSrc(row.image_url) || row.image_url : null,
   }
 }
 

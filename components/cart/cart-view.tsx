@@ -8,6 +8,7 @@ import { useCart } from '@/components/cart/cart-provider'
 import { CartLineItem } from '@/components/cart/cart-line-item'
 import { CustomerForm } from '@/components/cart/customer-form'
 import { EmptyState } from '@/components/empty-state'
+import { useCatalogProducts } from '@/hooks/use-catalog-products'
 import { buttonClasses } from '@/lib/button-styles'
 import { COLORS } from '@/lib/colors'
 import { EMPTY_CUSTOMER, validateCustomer, type CustomerDetails, type CustomerErrors, type CustomerField } from '@/lib/checkout'
@@ -15,14 +16,21 @@ import { formatEgp, formatNumber } from '@/lib/format'
 import { buildOrderMessage, getWhatsAppUrl, type OrderLine } from '@/lib/whatsapp'
 import type { Product } from '@/lib/types'
 
-export function CartView({ products }: { products: readonly Product[] }) {
+export function CartView({
+  products,
+  initialVersion = '',
+}: {
+  products: readonly Product[]
+  initialVersion?: string
+}) {
+  const syncedProducts = useCatalogProducts(products, initialVersion)
   const { items, itemCount } = useCart()
   const [customer, setCustomer] = useState<CustomerDetails>(EMPTY_CUSTOMER)
   const [errors, setErrors] = useState<CustomerErrors>({})
 
   const lines = items
     .map((item) => {
-      const product = products.find((candidate) => candidate.id === item.productId)
+      const product = syncedProducts.find((candidate) => candidate.id === item.productId)
       return product ? { item, product } : null
     })
     .filter((line): line is { item: (typeof items)[number]; product: Product } => line !== null)

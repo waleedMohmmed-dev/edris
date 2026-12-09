@@ -1,23 +1,18 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { cache } from 'react'
-import { MAX_LINE_QUANTITY } from './cart'
-import { POPULAR_COLOR_IDS, type ColorId } from './colors'
-import { calculateFinalPrice } from './pricing'
+import {
+  formatCatalogVersion,
+  mapProductRow,
+  PRODUCT_COLUMNS,
+  PRODUCT_TABLE,
+  type ProductRow,
+} from './catalog-shared'
 import type { Product } from './types'
 
-type ProductRow = {
-  id: number | string
-  title: string | null
-  price: number | string | null
-  discount: number | string | null
-  image_url: string | null
+type CatalogVersionRow = {
+  product_count: number | string | null
+  max_updated_at: string | null
 }
-
-const PRODUCT_TABLE = 'data'
-const PRODUCT_COLUMNS = 'id, title, price, discount, image_url'
-
-// The table has no colour column, so every row uses these static storefront defaults.
-const DEFAULT_COLOR: ColorId = POPULAR_COLOR_IDS[0]
 
 let supabaseClient: SupabaseClient | undefined
 
@@ -31,38 +26,6 @@ function getSupabaseClient(): SupabaseClient {
     supabaseClient = createClient(url, anonKey, { auth: { persistSession: false } })
   }
   return supabaseClient
-}
-
-function toImageSrc(imageUrl: string | null): string {
-  const src = imageUrl?.trim() ?? ''
-  return /^(https?:\/\/|\/)/.test(src) ? src : ''
-}
-
-function toProduct(row: ProductRow): Product | null {
-  const name = row.title?.trim()
-  const price = row.price === null ? Number.NaN : Number(row.price)
-
-  if (!name || !Number.isFinite(price) || price < 0) {
-    console.error(`[catalog] Skipped product row ${row.id}: missing title or invalid price`)
-    return null
-  }
-
-  const id = String(row.id)
-  return {
-    id,
-    slug: id,
-    name,
-    code: `EDR-${id}`,
-    description: '',
-    price: calculateFinalPrice(price, row.discount),
-    images: [{ src: toImageSrc(row.image_url), alt: name, colorId: DEFAULT_COLOR }],
-    availableColors: [...POPULAR_COLOR_IDS],
-    rating: 0,
-    popularity: 0,
-    isBestSeller: false,
-    isNew: false,
-    availableStock: MAX_LINE_QUANTITY,
-  }
 }
 
 async function fetchProductRows(): Promise<ProductRow[]> {
@@ -88,9 +51,20 @@ function describeError(error: unknown): string {
 export const getProducts = cache(async (): Promise<Product[]> => {
   const rows = await fetchProductRows()
   return rows.flatMap((row) => {
-    const product = toProduct(row)
+    const product = mapProductRow(row)
     return product ? [product] : []
   })
+})
+
+export const getCatalogVersionServer = cache(async (): Promise<string> => {
+  const { data, error } = await getSupabaseClient().rpc('get_catalog_version')
+  if (error) {
+    console.error(`[catalog] Version check failed: ${describeError(error)}`)
+    return ''
+  }
+
+  const row = (Array.isArray(data) ? data[0] : data) as CatalogVersionRow | undefined
+  return formatCatalogVersion(row?.product_count ?? 0, row?.max_updated_at ?? null)
 })
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {

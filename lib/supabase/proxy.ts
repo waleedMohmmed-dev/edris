@@ -33,7 +33,13 @@ export async function updateSession(request: NextRequest) {
   if (pathname.startsWith('/admin') && pathname !== ADMIN_LOGIN_PATH && !user) {
     const loginUrl = request.nextUrl.clone()
     loginUrl.pathname = ADMIN_LOGIN_PATH
-    return NextResponse.redirect(loginUrl)
+    const redirectResponse = NextResponse.redirect(loginUrl)
+    redirectResponse.headers.set('Cache-Control', 'private, no-store')
+    return redirectResponse
+  }
+
+  if (pathname.startsWith('/admin')) {
+    supabaseResponse.headers.set('Cache-Control', 'private, no-store')
   }
 
   return supabaseResponse

@@ -4,6 +4,7 @@ import { Search, SearchX, X } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { ProductGrid } from '@/components/product/product-grid'
+import { useCatalogProducts } from '@/hooks/use-catalog-products'
 import { buttonClasses } from '@/lib/button-styles'
 import {
   DEFAULT_FILTERS,
@@ -15,15 +16,17 @@ import type { Product } from '@/lib/types'
 
 type ProductBrowserProps = {
   products: readonly Product[]
+  initialVersion?: string
   initialFilters?: Partial<ProductFilters>
 }
 
-export function ProductBrowser({ products, initialFilters }: ProductBrowserProps) {
+export function ProductBrowser({ products, initialVersion = '', initialFilters }: ProductBrowserProps) {
+  const syncedProducts = useCatalogProducts(products, initialVersion)
   const [filters, setFilters] = useState<ProductFilters>({ ...DEFAULT_FILTERS, ...initialFilters })
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const searchInputId = useId()
 
-  const results = useMemo(() => filterProducts(products, filters), [products, filters])
+  const results = useMemo(() => filterProducts(syncedProducts, filters), [syncedProducts, filters])
   const visibleProducts = results.slice(0, visibleCount)
 
   function updateFilters(patch: Partial<ProductFilters>) {
