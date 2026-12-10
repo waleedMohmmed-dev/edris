@@ -71,9 +71,9 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="product-form-title"
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(42rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-foreground/40"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-foreground/40"
     >
-      <form action={formAction} className="space-y-6 p-4 sm:p-6">
+      <form action={formAction} className="w-full min-w-0 space-y-6 p-4 sm:p-6">
         {isEditing && <input type="hidden" name="id" value={product.id} />}
 
         <div className="flex items-center justify-between gap-4">
@@ -119,8 +119,8 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
           )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <div className="min-w-0 space-y-2">
             <label htmlFor="product-price" className="block text-sm font-bold">
               السعر بالجنيه
             </label>
@@ -146,7 +146,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <label htmlFor="product-discount" className="block text-sm font-bold">
               نسبة الخصم %
             </label>
@@ -184,7 +184,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
           <label htmlFor="product-image" className="block text-sm font-bold">
             صورة المنتج
           </label>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
             <div className="flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted">
               {displayedImage ? (
                 <img src={displayedImage} alt="معاينة صورة المنتج" className="size-full object-cover" />

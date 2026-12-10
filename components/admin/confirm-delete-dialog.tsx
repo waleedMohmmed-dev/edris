@@ -35,7 +35,7 @@ export function ConfirmDeleteDialog({ product, onClose, onDeleted }: ConfirmDele
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="delete-product-title"
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-foreground/40"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-foreground/40"
     >
       <form action={formAction} className="space-y-6 p-6">
         <input type="hidden" name="id" value={product.id} />

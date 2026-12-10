@@ -48,7 +48,7 @@ export default function RootLayout({
             انتقل إلى المحتوى
           </a>
           <SiteHeader />
-          <main id="main-content" className="flex-1">
+          <main id="main-content" className="w-full min-w-0 flex-1">
             {children}
           </main>
           <SiteFooter />
