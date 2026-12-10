@@ -71,9 +71,9 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="product-form-title"
-      className="m-auto w-full max-w-2xl rounded-2xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-foreground/40"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(42rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-foreground/40"
     >
-      <form action={formAction} className="space-y-6 p-6">
+      <form action={formAction} className="space-y-6 p-4 sm:p-6">
         {isEditing && <input type="hidden" name="id" value={product.id} />}
 
         <div className="flex items-center justify-between gap-4">
@@ -200,7 +200,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
               onChange={handleImageChange}
               aria-invalid={Boolean(imageMessage)}
               aria-describedby="product-image-hint"
-              className="block w-full text-sm text-muted-foreground file:me-4 file:rounded-full file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-bold file:text-primary"
+              className="block w-full min-w-0 text-sm text-muted-foreground file:me-4 file:rounded-full file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-bold file:text-primary"
             />
           </div>
           <p id="product-image-hint" className="text-xs text-muted-foreground">
