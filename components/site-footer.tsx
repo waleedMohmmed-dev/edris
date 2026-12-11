@@ -12,7 +12,7 @@ const contactLinkClass = 'inline-flex items-start gap-3 leading-relaxed transiti
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer className="border-t border-border bg-surface pb-16 lg:pb-0">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
         <div className="space-y-5">
           <SiteLogo />

@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Tajawal } from 'next/font/google'
 import { CartProvider } from '@/components/cart/cart-provider'
+import { MobileBottomNav } from '@/components/mobile-bottom-nav'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { Toaster } from '@/components/toaster'
@@ -52,6 +53,7 @@ export default function RootLayout({
             {children}
           </main>
           <SiteFooter />
+          <MobileBottomNav />
         </CartProvider>
         <Toaster />
         {process.env.NODE_ENV === 'production' && <Analytics />}
