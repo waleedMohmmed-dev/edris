@@ -36,7 +36,7 @@ export function ProductManager({ products, loadFailed }: ProductManagerProps) {
   return (
     <section
       aria-labelledby="products-heading"
-      className="space-y-4 rounded-2xl border border-border bg-background p-4 sm:p-6"
+      className="min-w-0 space-y-4 rounded-2xl border border-border bg-background p-4 sm:p-6"
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <h2 id="products-heading" className="text-xl font-bold text-foreground">
@@ -81,7 +81,7 @@ export function ProductManager({ products, loadFailed }: ProductManagerProps) {
           لا توجد منتجات تطابق البحث.
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="w-full max-w-full overflow-x-auto">
           <table className="w-full min-w-[640px] text-start text-sm">
             <caption className="sr-only">قائمة المنتجات</caption>
             <thead>

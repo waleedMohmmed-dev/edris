@@ -27,7 +27,6 @@ type ProductFormDialogProps = {
 }
 
 export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const handledStateRef = useRef<ActionState | null>(null)
   const isEditing = product !== null
   const [state, formAction] = useActionState(isEditing ? updateProduct : createProduct, IDLE_STATE)
@@ -38,15 +37,24 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
   const [localImageError, setLocalImageError] = useState<string | null>(null)
 
   useEffect(() => {
-    dialogRef.current?.showModal()
-  }, [])
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [onClose])
 
   useEffect(() => {
     if (state.status !== 'success' || handledStateRef.current === state) return
     handledStateRef.current = state
     onSaved()
-    dialogRef.current?.close()
-  }, [state, onSaved])
+    onClose()
+  }, [state, onSaved, onClose])
 
   useEffect(() => {
     return () => {
@@ -67,13 +75,17 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
   const finalPrice = Number.isFinite(price) ? calculateFinalPrice(price, discount) : null
 
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
+    <div
+      role="dialog"
+      aria-modal="true"
       aria-labelledby="product-form-title"
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-foreground/40"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4"
     >
-      <form action={formAction} className="w-full min-w-0 space-y-6 p-4 sm:p-6">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-background text-foreground shadow-xl">
+        <form action={formAction} className="w-full min-w-0 space-y-6 p-4 sm:p-6">
         {isEditing && <input type="hidden" name="id" value={product.id} />}
 
         <div className="flex items-center justify-between gap-4">
@@ -82,7 +94,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
           </h2>
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={onClose}
             aria-label="إغلاق"
             className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -213,7 +225,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={onClose}
             className="inline-flex h-11 items-center justify-center rounded-full border border-border px-6 text-sm font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             إلغاء
@@ -221,7 +233,8 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
           <SubmitButton label={isEditing ? 'حفظ التعديلات' : 'إضافة المنتج'} pendingLabel="جارٍ الحفظ..." />
         </div>
       </form>
-    </dialog>
+      </div>
+    </div>
   )
 }
 
