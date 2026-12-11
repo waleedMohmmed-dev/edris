@@ -81,79 +81,134 @@ export function ProductManager({ products, loadFailed }: ProductManagerProps) {
           لا توجد منتجات تطابق البحث.
         </p>
       ) : (
-        <div className="w-full max-w-full overflow-x-auto">
-          <table className="w-full min-w-[640px] text-start text-sm">
-            <caption className="sr-only">قائمة المنتجات</caption>
-            <thead>
-              <tr className="border-b border-border text-muted-foreground">
-                <th scope="col" className="px-3 py-3 text-start font-bold">
-                  الصورة
-                </th>
-                <th scope="col" className="px-3 py-3 text-start font-bold">
-                  المنتج
-                </th>
-                <th scope="col" className="px-3 py-3 text-start font-bold">
-                  السعر
-                </th>
-                <th scope="col" className="px-3 py-3 text-start font-bold">
-                  الخصم
-                </th>
-                <th scope="col" className="px-3 py-3 text-start font-bold">
-                  بعد الخصم
-                </th>
-                <th scope="col" className="px-3 py-3 text-end font-bold">
-                  <span className="sr-only">الإجراءات</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleProducts.map((product) => (
-                <tr key={product.id} className="border-b border-border last:border-0">
-                  <td className="px-3 py-3">
-                    {product.image_url ? (
-                      <img
-                        src={product.image_url}
-                        alt=""
-                        loading="lazy"
-                        className="size-14 rounded-lg bg-muted object-cover"
-                      />
-                    ) : (
-                      <span className="flex size-14 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                        <ImageOff aria-hidden="true" className="size-5" />
+        <>
+          <ul className="space-y-3 md:hidden">
+            {visibleProducts.map((product) => (
+              <li
+                key={product.id}
+                className="flex items-center gap-3 rounded-xl border border-border bg-background p-3"
+              >
+                {product.image_url ? (
+                  <img
+                    src={product.image_url}
+                    alt=""
+                    loading="lazy"
+                    className="size-14 shrink-0 rounded-lg bg-muted object-cover"
+                  />
+                ) : (
+                  <span className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                    <ImageOff aria-hidden="true" className="size-5" />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="truncate font-bold text-foreground">{product.title}</p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <span className="font-bold tabular-nums text-primary">
+                      {formatEgp(calculateFinalPrice(product.price, product.discount))}
+                    </span>
+                    {product.discount > 0 && (
+                      <span className="text-muted-foreground tabular-nums">
+                        خصم {formatNumber(product.discount)}%
                       </span>
                     )}
-                  </td>
-                  <td className="px-3 py-3 font-bold text-foreground">{product.title}</td>
-                  <td className="px-3 py-3 tabular-nums text-foreground">{formatEgp(product.price)}</td>
-                  <td className="px-3 py-3 tabular-nums text-foreground">{formatNumber(product.discount)}%</td>
-                  <td className="px-3 py-3 font-bold tabular-nums text-primary">
-                    {formatEgp(calculateFinalPrice(product.price, product.discount))}
-                  </td>
-                  <td className="px-3 py-3">
-                    <div className="flex items-center justify-end gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setFormTarget({ product })}
-                        aria-label={`تعديل ${product.title}`}
-                        className={iconButtonClass}
-                      >
-                        <Pencil aria-hidden="true" className="size-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(product)}
-                        aria-label={`حذف ${product.title}`}
-                        className={cn(iconButtonClass, 'hover:text-danger')}
-                      >
-                        <Trash2 aria-hidden="true" className="size-4" />
-                      </button>
-                    </div>
-                  </td>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setFormTarget({ product })}
+                    aria-label={`تعديل ${product.title}`}
+                    className={iconButtonClass}
+                  >
+                    <Pencil aria-hidden="true" className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(product)}
+                    aria-label={`حذف ${product.title}`}
+                    className={cn(iconButtonClass, 'hover:text-danger')}
+                  >
+                    <Trash2 aria-hidden="true" className="size-4" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden w-full max-w-full overflow-x-auto md:block">
+            <table className="w-full min-w-[640px] text-start text-sm">
+              <caption className="sr-only">قائمة المنتجات</caption>
+              <thead>
+                <tr className="border-b border-border text-muted-foreground">
+                  <th scope="col" className="px-3 py-3 text-start font-bold">
+                    الصورة
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-start font-bold">
+                    المنتج
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-start font-bold">
+                    السعر
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-start font-bold">
+                    الخصم
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-start font-bold">
+                    بعد الخصم
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-end font-bold">
+                    <span className="sr-only">الإجراءات</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {visibleProducts.map((product) => (
+                  <tr key={product.id} className="border-b border-border last:border-0">
+                    <td className="px-3 py-3">
+                      {product.image_url ? (
+                        <img
+                          src={product.image_url}
+                          alt=""
+                          loading="lazy"
+                          className="size-14 rounded-lg bg-muted object-cover"
+                        />
+                      ) : (
+                        <span className="flex size-14 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                          <ImageOff aria-hidden="true" className="size-5" />
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-3 font-bold text-foreground">{product.title}</td>
+                    <td className="px-3 py-3 tabular-nums text-foreground">{formatEgp(product.price)}</td>
+                    <td className="px-3 py-3 tabular-nums text-foreground">{formatNumber(product.discount)}%</td>
+                    <td className="px-3 py-3 font-bold tabular-nums text-primary">
+                      {formatEgp(calculateFinalPrice(product.price, product.discount))}
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setFormTarget({ product })}
+                          aria-label={`تعديل ${product.title}`}
+                          className={iconButtonClass}
+                        >
+                          <Pencil aria-hidden="true" className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(product)}
+                          aria-label={`حذف ${product.title}`}
+                          className={cn(iconButtonClass, 'hover:text-danger')}
+                        >
+                          <Trash2 aria-hidden="true" className="size-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {formTarget && (

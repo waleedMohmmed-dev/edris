@@ -2,7 +2,7 @@
 
 import { Loader2 } from 'lucide-react'
 import { useActionState, useEffect, useRef } from 'react'
-import { useFormStatus } from 'react-dom'
+import { createPortal, useFormStatus } from 'react-dom'
 import { deleteProduct, type ActionState } from '@/app/admin/actions'
 import type { AdminProduct } from '@/lib/admin/product-validation'
 
@@ -38,7 +38,7 @@ export function ConfirmDeleteDialog({ product, onClose, onDeleted }: ConfirmDele
     onClose()
   }, [state, onDeleted, onClose])
 
-  return (
+  const modal = (
     <div
       role="dialog"
       aria-modal="true"
@@ -82,6 +82,8 @@ export function ConfirmDeleteDialog({ product, onClose, onDeleted }: ConfirmDele
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal
 }
 
 function DeleteButton() {

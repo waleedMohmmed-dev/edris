@@ -2,7 +2,7 @@
 
 import { Loader2, X } from 'lucide-react'
 import { useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { useFormStatus } from 'react-dom'
+import { createPortal, useFormStatus } from 'react-dom'
 import { createProduct, updateProduct, type ActionState } from '@/app/admin/actions'
 import {
   getValidationErrorForImage,
@@ -74,7 +74,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
   const displayedImage = previewUrl ?? product?.image_url ?? null
   const finalPrice = Number.isFinite(price) ? calculateFinalPrice(price, discount) : null
 
-  return (
+  const modal = (
     <div
       role="dialog"
       aria-modal="true"
@@ -236,6 +236,8 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal
 }
 
 function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
