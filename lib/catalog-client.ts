@@ -10,7 +10,7 @@ import {
 } from './catalog-shared'
 import type { Product } from './types'
 
-export const CATALOG_CACHE_KEY = 'catalog:v2'
+export const CATALOG_CACHE_KEY = 'catalog:v3'
 export const CATALOG_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 
 export type CatalogCacheEntry = {

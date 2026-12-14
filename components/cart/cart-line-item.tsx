@@ -34,7 +34,14 @@ export function CartLineItem({ item, product }: { item: CartItem; product: Produ
               {product.name}
             </Link>
             <p className="text-sm text-muted-foreground">اللون: {colorName}</p>
-            <p className="text-sm font-bold">{formatEgp(product.price)}</p>
+            <div className="flex flex-wrap items-baseline gap-2">
+              <p className="text-sm font-bold text-primary tabular-nums">{formatEgp(product.price)}</p>
+              {product.originalPrice && product.originalPrice > product.price && (
+                <p className="text-xs text-muted-foreground line-through tabular-nums">
+                  {formatEgp(product.originalPrice)}
+                </p>
+              )}
+            </div>
           </div>
           <button
             type="button"

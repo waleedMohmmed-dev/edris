@@ -11,7 +11,7 @@ import { QuantityStepper } from '@/components/quantity-stepper'
 import { getMaxLineQuantity } from '@/lib/cart'
 import { buttonClasses } from '@/lib/button-styles'
 import { COLORS, type ColorId } from '@/lib/colors'
-import { formatEgp } from '@/lib/format'
+import { formatEgp, formatNumber } from '@/lib/format'
 import type { Product } from '@/lib/types'
 
 export function ProductDetails({ product }: { product: Product }) {
@@ -24,6 +24,8 @@ export function ProductDetails({ product }: { product: Product }) {
   const isSoldOut = maxQuantity === 0
   const quantity = Math.min(requestedQuantity, Math.max(maxQuantity, 1))
   const totalPrice = product.price * quantity
+  const hasDiscount = Boolean(product.originalPrice && product.originalPrice > product.price)
+  const totalOriginalPrice = hasDiscount ? product.originalPrice! * quantity : null
 
   function addSelectionToCart() {
     addItem({ productId: product.id, colorId: selectedColorId, quantity, maxQuantity })
@@ -54,9 +56,21 @@ export function ProductDetails({ product }: { product: Product }) {
         <div className="space-y-3">
           <h1 className="text-3xl font-extrabold leading-tight text-balance sm:text-4xl">{product.name}</h1>
           <div className="space-y-1">
-            <p aria-live="polite" className="text-2xl font-extrabold tabular-nums">
-              {formatEgp(totalPrice)}
-            </p>
+            <div className="flex flex-wrap items-baseline gap-3">
+              <p aria-live="polite" className="text-2xl font-extrabold text-primary tabular-nums">
+                {formatEgp(totalPrice)}
+              </p>
+              {totalOriginalPrice !== null && (
+                <p className="text-base font-medium text-muted-foreground line-through tabular-nums">
+                  {formatEgp(totalOriginalPrice)}
+                </p>
+              )}
+              {hasDiscount && (product.discountPercent ?? 0) > 0 && (
+                <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-xs font-bold text-danger">
+                  خصم {formatNumber(product.discountPercent!)}%
+                </span>
+              )}
+            </div>
             {quantity > 1 && (
               <p className="text-sm text-muted-foreground">سعر القطعة: {formatEgp(product.price)}</p>
             )}

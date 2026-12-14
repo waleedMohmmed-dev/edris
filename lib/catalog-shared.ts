@@ -60,13 +60,20 @@ export function mapProductRow(row: ProductRow): Product | null {
   }
 
   const id = String(row.id)
+  const finalPrice = calculateFinalPrice(price, row.discount)
+  const originalPrice = Math.round(price)
+  const rawDiscount = Math.min(Math.max(Number(row.discount ?? 0), 0), 100)
+  const discountPercent = Number.isFinite(rawDiscount) ? Math.round(rawDiscount) : 0
+  const hasDiscount = originalPrice > finalPrice
+
   return {
     id,
     slug: id,
     name,
     code: `EDR-${id}`,
     description: '',
-    price: calculateFinalPrice(price, row.discount),
+    price: finalPrice,
+    ...(hasDiscount ? { originalPrice, discountPercent } : {}),
     images: [{ src: toImageSrc(row.image_url), alt: name, colorId: DEFAULT_COLOR }],
     availableColors: [...POPULAR_COLOR_IDS],
     rating: 0,

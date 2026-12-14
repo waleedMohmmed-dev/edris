@@ -13,6 +13,8 @@ export type Product = {
   code: string
   description: string
   price: number
+  originalPrice?: number
+  discountPercent?: number
   images: ProductMedia[]
   availableColors: ColorId[]
   rating: number
